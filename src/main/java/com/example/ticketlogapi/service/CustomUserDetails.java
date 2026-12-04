@@ -1,11 +1,13 @@
-package com.example.ticketlogapi.security;
+package com.example.ticketlogapi.service;
 
 import com.example.ticketlogapi.dto.User;
-import java.util.Collection;
-import java.util.Collections;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Collection;
+import java.util.Collections;
+
+// DBのUser情報をSpring SecurityのUserDetailsとして扱うクラス
 public class CustomUserDetails implements UserDetails {
 
     private final User user;
@@ -14,7 +16,7 @@ public class CustomUserDetails implements UserDetails {
         this.user = user;
     }
 
-    // 所有者チェックや登録処理でユーザーIDを取り出す
+    // 馬券記録の所有者チェックや登録時にユーザーIDを取得する
     public Integer getId() {
         return user.getId();
     }
@@ -25,6 +27,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        // ロール・権限リストを返す
         return Collections.emptyList();
     }
 
