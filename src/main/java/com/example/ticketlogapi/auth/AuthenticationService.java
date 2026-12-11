@@ -3,6 +3,8 @@ package com.example.ticketlogapi.auth;
 import com.example.ticketlogapi.dto.AuthRequest;
 import com.example.ticketlogapi.dto.AuthResponse;
 import com.example.ticketlogapi.dto.User;
+import com.example.ticketlogapi.exception.LoginArgumentNotValidException;
+import com.example.ticketlogapi.exception.UserRegistrationException;
 import com.example.ticketlogapi.mapper.UserMapper;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,18 +34,20 @@ public class AuthenticationService {
     }
 
     public AuthResponse register(AuthRequest request) {
+        // 登録時の未入力やユーザー名重複はGlobalExceptionHandlerで400を返す
         if (request.getUsername() == null || request.getUsername().isBlank()) {
-            throw new IllegalArgumentException("username is empty");
+            throw new UserRegistrationException("username is empty");
         }
         if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("password is empty");
+            throw new UserRegistrationException("password is empty");
         }
 
         Optional<User> existingUser = userMapper.findByUsername(request.getUsername());
         if (existingUser.isPresent()) {
-            throw new IllegalStateException("username already exists");
+            throw new UserRegistrationException("username already exists");
         }
 
+        // パスワードはBCryptでハッシュ化してからDBに保存する
         User newUser = new User();
         newUser.setUsername(request.getUsername());
         newUser.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -57,10 +61,10 @@ public class AuthenticationService {
 
     public AuthResponse login(AuthRequest request) {
         if (request.getUsername() == null || request.getUsername().isBlank()) {
-            throw new IllegalArgumentException("username is empty");
+            throw new LoginArgumentNotValidException("username is empty");
         }
         if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("password is empty");
+            throw new LoginArgumentNotValidException("password is empty");
         }
 
         authenticationManager.authenticate(
