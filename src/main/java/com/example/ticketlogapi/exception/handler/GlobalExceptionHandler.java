@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserRegistrationException.class)
     public ResponseEntity<String> handleUserRegistration(UserRegistrationException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    // 対象レコードが見つからない場合は404 Not Foundを返す
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity handleNotFound(NoSuchElementException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "NotFound", "message", e.getMessage()));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
