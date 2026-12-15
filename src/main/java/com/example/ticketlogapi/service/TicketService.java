@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 @Service
@@ -21,10 +22,37 @@ public class TicketService {
         return ticketRepository.findByUserId(userId);
     }
 
-    // ログインユーザーの所有データか確認しつつ1件取得し、なければ例外を投げる
     public Ticket findByIdAndUserId(Integer id, Integer userId) {
         return ticketRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NoSuchElementException("Ticket not found: " + id));
+    }
+
+    // ユーザーの馬券記録から総購入額・総払戻額・収支・回収率を集計する
+    public Map<String, Object> getSummaryByUserId(Integer userId) {
+        List<Ticket> tickets = ticketRepository.findByUserId(userId);
+
+        long totalBet = 0;
+        long totalPayout = 0;
+        for (Ticket ticket : tickets) {
+            if (ticket.getBetAmount() != null) {
+                totalBet += ticket.getBetAmount();
+            }
+            if (ticket.getPayoutAmount() != null) {
+                totalPayout += ticket.getPayoutAmount();
+            }
+        }
+
+        // 購入額が0のときはゼロ除算を避けて回収率を0.0にする
+        long profit = totalPayout - totalBet;
+        double recoveryRate = totalBet > 0 ? ((double) totalPayout / totalBet) * 100.0 : 0.0;
+
+        return Map.of(
+                "count", tickets.size(),
+                "totalBet", totalBet,
+                "totalPayout", totalPayout,
+                "profit", profit,
+                "recoveryRate", Math.round(recoveryRate * 10.0) / 10.0
+        );
     }
 
     @Transactional
@@ -34,7 +62,6 @@ public class TicketService {
         return ticket;
     }
 
-    // 更新・削除時もuserIdをセットまたは指定して他人のデータを触れないようにする
     @Transactional
     public Ticket update(Integer id, Integer userId, Ticket ticket) {
         findByIdAndUserId(id, userId);
