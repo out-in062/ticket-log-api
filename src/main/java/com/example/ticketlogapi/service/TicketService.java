@@ -1,12 +1,12 @@
 package com.example.ticketlogapi.service;
 
 import com.example.ticketlogapi.dto.Ticket;
+import com.example.ticketlogapi.dto.TicketSummaryResponse;
 import com.example.ticketlogapi.repository.TicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 
 @Service
@@ -27,8 +27,8 @@ public class TicketService {
                 .orElseThrow(() -> new NoSuchElementException("Ticket not found: " + id));
     }
 
-    // ユーザーの馬券記録から総購入額・総払戻額・収支・回収率を集計する
-    public Map<String, Object> getSummaryByUserId(Integer userId) {
+    // ユーザーの馬券記録から総購入額・総払戻額・収支・回収率を集計してDTOで返す
+    public TicketSummaryResponse getSummaryByUserId(Integer userId) {
         List<Ticket> tickets = ticketRepository.findByUserId(userId);
 
         long totalBet = 0;
@@ -45,13 +45,14 @@ public class TicketService {
         // 購入額が0のときはゼロ除算を避けて回収率を0.0にする
         long profit = totalPayout - totalBet;
         double recoveryRate = totalBet > 0 ? ((double) totalPayout / totalBet) * 100.0 : 0.0;
+        double roundedRate = Math.round(recoveryRate * 10.0) / 10.0;
 
-        return Map.of(
-                "count", tickets.size(),
-                "totalBet", totalBet,
-                "totalPayout", totalPayout,
-                "profit", profit,
-                "recoveryRate", Math.round(recoveryRate * 10.0) / 10.0
+        return new TicketSummaryResponse(
+                tickets.size(),
+                totalBet,
+                totalPayout,
+                profit,
+                roundedRate
         );
     }
 

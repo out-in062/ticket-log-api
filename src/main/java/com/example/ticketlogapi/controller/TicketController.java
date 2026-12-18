@@ -1,6 +1,7 @@
 package com.example.ticketlogapi.controller;
 
 import com.example.ticketlogapi.dto.Ticket;
+import com.example.ticketlogapi.dto.TicketSummaryResponse;
 import com.example.ticketlogapi.service.CustomUserDetails;
 import com.example.ticketlogapi.service.TicketService;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,14 @@ public class TicketController {
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         return ResponseEntity.ok(ticketService.findByUserId(userDetails.getId()));
+    }
+
+    // ログインユーザーの収支・回収率を集計して返す（/{id}との競合を避けるため先に定義）
+    @GetMapping("/summary")
+    public ResponseEntity<TicketSummaryResponse> getSummary(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        return ResponseEntity.ok(ticketService.getSummaryByUserId(userDetails.getId()));
     }
 
     @GetMapping("/{id}")
