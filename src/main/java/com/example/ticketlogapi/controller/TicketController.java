@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -28,12 +29,16 @@ public class TicketController {
         this.ticketService = ticketService;
     }
 
-    // JWT認証済みユーザーのCustomUserDetailsを取得し、自分の記録のみ扱う
+    // JWT認証済みユーザーの記録を取得し、クエリ指定があれば開催場・券種で絞り込む
     @GetMapping
     public ResponseEntity<List<Ticket>> getMyTickets(
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) String venue,
+            @RequestParam(required = false) String betType
     ) {
-        return ResponseEntity.ok(ticketService.findByUserId(userDetails.getId()));
+        return ResponseEntity.ok(
+                ticketService.findByUserIdWithFilter(userDetails.getId(), venue, betType)
+        );
     }
 
     // ログインユーザーの収支・回収率を集計して返す（/{id}との競合を避けるため先に定義）

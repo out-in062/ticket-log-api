@@ -6,6 +6,7 @@ import com.example.ticketlogapi.repository.TicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -20,6 +21,24 @@ public class TicketService {
 
     public List<Ticket> findByUserId(Integer userId) {
         return ticketRepository.findByUserId(userId);
+    }
+
+    // 開催場・券種の指定がある場合のみ条件に一致する馬券記録へ絞り込む
+    public List<Ticket> findByUserIdWithFilter(Integer userId, String venue, String betType) {
+        List<Ticket> tickets = ticketRepository.findByUserId(userId);
+        List<Ticket> filtered = new ArrayList<>();
+
+        for (Ticket ticket : tickets) {
+            if (venue != null && !venue.isBlank() && !venue.equals(ticket.getVenue())) {
+                continue;
+            }
+            if (betType != null && !betType.isBlank() && !betType.equals(ticket.getBetType())) {
+                continue;
+            }
+            filtered.add(ticket);
+        }
+
+        return filtered;
     }
 
     public Ticket findByIdAndUserId(Integer id, Integer userId) {
